@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MagnaCms\Blog\Commands;
 
 use Illuminate\Console\Command;
+use MagnaCms\Blog\Commands\Concerns\ReadsImportFile;
 use MagnaCms\Blog\Support\BlogArchive;
 
 /**
@@ -13,24 +14,16 @@ use MagnaCms\Blog\Support\BlogArchive;
  */
 class ImportContentCommand extends Command
 {
+    use ReadsImportFile;
+
     protected $signature = 'blog:import {file : Path to the JSON bundle}';
 
     protected $description = 'Import blog content from a JSON bundle (idempotent, matched by slug).';
 
     public function handle(BlogArchive $archive): int
     {
-        $file = (string) $this->argument('file');
-
-        if (! is_file($file)) {
-            $this->error("File not found: {$file}");
-
-            return self::FAILURE;
-        }
-
-        $raw = file_get_contents($file);
-        if ($raw === false) {
-            $this->error("Cannot read: {$file}");
-
+        $raw = $this->readImportFile();
+        if ($raw === null) {
             return self::FAILURE;
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MagnaCms\Blog\Commands;
 
 use Illuminate\Console\Command;
+use MagnaCms\Blog\Commands\Concerns\ReadsImportFile;
 use MagnaCms\Blog\Support\BlogArchive;
 use MagnaCms\Blog\Support\WxrImporter;
 
@@ -16,24 +17,16 @@ use MagnaCms\Blog\Support\WxrImporter;
  */
 class ImportWxrCommand extends Command
 {
+    use ReadsImportFile;
+
     protected $signature = 'blog:import-wxr {file : Path to the WordPress WXR (.xml) export}';
 
     protected $description = 'Import posts, categories and tags from a WordPress WXR export.';
 
     public function handle(WxrImporter $importer, BlogArchive $archive): int
     {
-        $file = (string) $this->argument('file');
-
-        if (! is_file($file)) {
-            $this->error("File not found: {$file}");
-
-            return self::FAILURE;
-        }
-
-        $xml = file_get_contents($file);
-        if ($xml === false) {
-            $this->error("Cannot read: {$file}");
-
+        $xml = $this->readImportFile();
+        if ($xml === null) {
             return self::FAILURE;
         }
 
