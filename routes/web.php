@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use MagnaCms\Blog\Http\Controllers\EditorToolController;
+use MagnaCms\Blog\Http\Controllers\FeedController;
 use MagnaCms\Blog\Http\Controllers\PreviewController;
 use MagnaCms\Blog\Http\Controllers\PublicCommentController;
 
@@ -37,3 +38,7 @@ Route::middleware('web')
             ->whereNumber('post')
             ->name('sign-in');
     });
+
+// The RSS feed. A real route, not a frontend page: it is XML, not a page in
+// the site shell, and an exact route wins over any renderer's catch-all.
+Route::get('blog/feed.xml', FeedController::class)->name('blog.feed');

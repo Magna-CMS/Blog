@@ -5,6 +5,37 @@ All notable changes to Magna Blog are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-09
+
+Blog posts get a real search and share head, and the blog gets its listings and a feed.
+Release together with Magna SEO 1.3.0 and Magna Pages 0.9.3-alpha.
+
+### Added
+
+- **Listings.** `/blog`, `/blog/category/{slug}`, `/blog/tag/{slug}` and `/blog/author/{slug}`,
+  drawn in the site shell by Magna Pages. Paginated with `?page=N` at the blog's posts-per-page
+  setting; a page past the end is a 404. A category, tag or author with no post a visitor may
+  see does not exist. An author's slug is their name, slugged.
+- **RSS feed** at `/blog/feed.xml`: RSS 2.0, the latest 20 visible posts, each with its full body
+  as `content:encoded`.
+- **With Magna SEO 1.3:**
+  - A post page's head is a full article head: `BlogPosting` with author, dates, category as
+    `articleSection`, tags as `keywords` and series as `isPartOf`. Also `article:*` tags, and the
+    featured image (with its dimensions) as `og:image`, `twitter:image` and an `ImageObject`.
+  - The post's whole SEO override applies on the page: title, canonical, robots, Open Graph and
+    Twitter. Before, only the description did.
+  - Listings are `CollectionPage`s (`/blog` is also a `Blog`), self-canonical per page, with
+    `rel="prev"`/`rel="next"`.
+  - Every blog page links the feed with `<link rel="alternate">`.
+  - The listings join `sitemap-blog.xml`, and the feed is listed in the Blog section of `llms.txt`.
+  - Publishing a post pings IndexNow (when the site has opted in), by hand or through
+    `blog:publish-scheduled`. So do editing a live post and unpublishing one.
+
+### Changed
+
+- With a Magna SEO older than 1.3, the blog no longer registers with SEO, and says so in the
+  log. Its source implements SEO 1.3 contracts, which an older SEO cannot load.
+
 ## [1.3.1] - 2026-11-18
 
 ### Fixed

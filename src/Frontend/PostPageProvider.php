@@ -19,19 +19,14 @@ use MagnaCms\Blog\Seo\PostSeoMeta;
 use MagnaCms\Blog\Support\BlockRenderer;
 use MagnaCms\Blog\Support\CommentPolicy;
 use MagnaCms\Blog\Support\PostPermalink;
+use MagnaCms\Blog\Support\PublicPostLookup;
 
 /**
  * Resolves the post a public post-page request names, and everything its
  * view shows — the view itself never queries.
  *
  * Returns null (Pages then falls through to its redirects and themed 404)
- * for anything a visitor may not see: unknown slug, draft, scheduled,
- * private or password-protected (the live() + public() scopes), a post not
- * served in the request's locale (a French post answers at /fr/…, never at
- * the bare path), and any path that is not the post's canonical one. The
- * last rule matters for multi-token patterns — `/news/{year}/{slug}` would
- * otherwise answer for every year, an endless supply of duplicate URLs for
- * one post.
+ * for anything a visitor may not see — PublicPostLookup owns that rule.
  *
  * A guest's page is offered to the page cache under `blog:post:{id}` and
  * `blog:posts` (PurgePublicBlogCache purges both), expiring by itself when
@@ -49,6 +44,8 @@ final class PostPageProvider implements FrontendPageDataProvider
         private readonly CommentPolicy $commentPolicy,
         private readonly Request $request,
         private readonly AuthFactory $auth,
+        private readonly PublicPostLookup $posts,
+        private readonly GuestCacheability $cacheability,
     ) {}
 
     /**
@@ -56,16 +53,11 @@ final class PostPageProvider implements FrontendPageDataProvider
      */
     public function resolve(array $params): ?FrontendPageResult
     {
-        $slug = $params['slug'] ?? null;
-        if (! is_string($slug) || $slug === '') {
-            return null;
-        }
-
         $permalink = PostPermalink::fromSettings();
         $locale = $this->context->locale();
-        $post = $this->find($slug, $permalink, $locale);
+        $post = $this->posts->find($params, $locale, ['author:id,name', 'tags:id,name,slug']);
 
-        if ($post === null || $permalink->for($post) !== $permalink->pathFromParams($params)) {
+        if ($post === null) {
             return null;
         }
 
@@ -87,21 +79,11 @@ final class PostPageProvider implements FrontendPageDataProvider
             ],
             title: $post->title,
             metaDescription: $this->description($post),
-            cacheable: $this->cacheable(),
+            cacheable: $this->cacheability->allows(),
             cacheTags: [PurgePublicBlogCache::postTag($post->id), PostsSource::CACHE_TAG],
             expiresAt: $this->expiresAt($post, $locale),
             localeAlternates: $this->alternates($post, $permalink),
         );
-    }
-
-    private function find(string $slug, PostPermalink $permalink, string $locale): ?Post
-    {
-        $with = ['author:id,name', 'tags:id,name,slug'];
-        if ($permalink->usesCategory()) {
-            $with[] = 'category:id,slug';
-        }
-
-        return Post::query()->live()->public()->servedIn($locale)->where('slug', $slug)->with($with)->first();
     }
 
     /**
@@ -121,24 +103,6 @@ final class PostPageProvider implements FrontendPageDataProvider
         }
 
         return ['title' => $neighbour->title, 'url' => $permalink->url($neighbour)];
-    }
-
-    /** Only a guest's plain GET is the same for every visitor. */
-    private function cacheable(): bool
-    {
-        if ($this->auth->guard()->check()) {
-            return false;
-        }
-
-        if (! $this->request->hasSession()) {
-            return true;
-        }
-
-        $session = $this->request->session();
-
-        return $session->get('_flash.old', []) === []
-            && $session->get('_flash.new', []) === []
-            && ! $session->has('errors');
     }
 
     /** The earlier of the next go-live in this locale and the comment form closing. */

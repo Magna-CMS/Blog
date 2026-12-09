@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace MagnaCms\Blog\Seo;
 
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Log;
+use Magna\Seo\Contracts\ProvidesFeeds;
+use Magna\Seo\Contracts\ResolvesSubjectsByPath;
+use Magna\Seo\Events\SubjectChanged;
 use Magna\Seo\Registry\SeoSourceRegistry;
 use Magna\Seo\Support\SeoMetaRepository;
 use MagnaCms\Blog\Models\Post;
+use MagnaCms\Blog\Support\PostPermalink;
 
 /**
  * The blog's decoupled bridge to the optional Magna SEO plugin for per-post SEO
@@ -110,11 +115,35 @@ final class PostSeoMeta
             return;
         }
 
+        // The source implements SEO 1.3's path and feed contracts. Declaring
+        // it against an older SEO would be a fatal error, not an exception,
+        // so an older SEO goes without the blog until it is updated.
+        if (! interface_exists(ResolvesSubjectsByPath::class) || ! interface_exists(ProvidesFeeds::class)) {
+            Log::warning('Magna SEO is older than 1.3; blog posts stay out of its sitemap and heads until it is updated.');
+
+            return;
+        }
+
         $app->afterResolving(SeoSourceRegistry::class, static function (SeoSourceRegistry $registry): void {
             if (! $registry->has('blog')) {
                 $registry->register(new BlogSeoSource);
             }
         });
+    }
+
+    /**
+     * Tell SEO a post changed in public — it went live, was edited while live,
+     * or stopped being visible — so the URL reaches IndexNow (when the site
+     * has opted in) and the sitemaps and llms.txt are rebuilt. A no-op with
+     * SEO inactive or older than the event (1.3).
+     */
+    public static function announce(Post $post): void
+    {
+        if (! self::active() || ! class_exists(SubjectChanged::class)) {
+            return;
+        }
+
+        event(new SubjectChanged(url(PostPermalink::fromSettings()->url($post)), 'magna-cms/blog'));
     }
 
     /**

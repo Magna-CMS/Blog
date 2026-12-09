@@ -22,11 +22,14 @@ use Throwable;
  */
 final class PostFrontendPage
 {
+    /** The page's registry name — how a resolved path is recognised as a post. */
+    public const NAME = 'blog.post';
+
     public static function make(): FrontendPage
     {
         return new FrontendPage(
             path: self::path(),
-            name: 'blog.post',
+            name: self::NAME,
             title: 'Blog post',
             view: 'blog::frontend.post',
             menuVisible: false,

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace MagnaCms\Blog\Observers;
 
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Events\Dispatcher;
 use Magna\Frontend\Events\PublicUrlsMoved;
 use MagnaCms\Blog\Enums\PostStatus;
+use MagnaCms\Blog\Enums\PostVisibility;
 use MagnaCms\Blog\Listeners\PurgePublicBlogCache;
 use MagnaCms\Blog\Models\Post;
+use MagnaCms\Blog\Seo\PostSeoMeta;
 use MagnaCms\Blog\Support\PostUrlHistory;
 
 /**
@@ -38,6 +41,10 @@ final class PostPublicationObserver
         if ($post->status === PostStatus::Published) {
             $this->purge->post($post);
         }
+
+        if ($post->isPubliclyVisible()) {
+            PostSeoMeta::announce($post);
+        }
     }
 
     /**
@@ -54,12 +61,23 @@ final class PostPublicationObserver
         if ($post->status === PostStatus::Published || $post->getOriginal('status') === PostStatus::Published) {
             $this->purge->post($post);
         }
+
+        // Live now (published by hand, or promoted by blog:publish-scheduled)
+        // or live until this save (unpublished, made private): either way
+        // search engines should come and look.
+        if ($post->isPubliclyVisible() || $this->wasPubliclyVisible($post)) {
+            PostSeoMeta::announce($post);
+        }
     }
 
     public function deleted(Post $post): void
     {
         if ($post->status === PostStatus::Published) {
             $this->purge->post($post);
+        }
+
+        if ($post->isPubliclyVisible()) {
+            PostSeoMeta::announce($post);
         }
     }
 
@@ -68,5 +86,19 @@ final class PostPublicationObserver
         if ($post->status === PostStatus::Published) {
             $this->purge->post($post);
         }
+
+        if ($post->isPubliclyVisible()) {
+            PostSeoMeta::announce($post);
+        }
+    }
+
+    /** isPubliclyVisible(), for the row as it was before this save. */
+    private function wasPubliclyVisible(Post $post): bool
+    {
+        $publishedAt = $post->getOriginal('published_at');
+
+        return $post->getOriginal('status') === PostStatus::Published
+            && $post->getOriginal('visibility') === PostVisibility::Public
+            && ($publishedAt === null || ($publishedAt instanceof CarbonInterface && $publishedAt->lessThanOrEqualTo(now())));
     }
 }

@@ -44,6 +44,7 @@ use MagnaCms\Blog\Filament\Resources\CommentResource;
 use MagnaCms\Blog\Filament\Resources\PostResource;
 use MagnaCms\Blog\Filament\Resources\SeriesResource;
 use MagnaCms\Blog\Filament\Resources\TagResource;
+use MagnaCms\Blog\Frontend\ArchiveFrontendPages;
 use MagnaCms\Blog\Frontend\PostFrontendPage;
 use MagnaCms\Blog\Models\Category;
 use MagnaCms\Blog\Models\Comment;
@@ -254,14 +255,16 @@ class BlogPlugin extends Plugin implements HandlesPersonalData, ProvidesFrontend
     }
 
     /**
-     * The public page each post is served at, at the permalink pattern.
-     * Inert without Magna Pages, which is what mounts it.
+     * The public listings (/blog, category, tag, author) and the page each
+     * post is served at, at the permalink pattern. Inert without Magna Pages,
+     * which is what mounts them. Listings first: parameterized pages match in
+     * registration order (see ArchiveFrontendPages).
      *
      * @return list<FrontendPage>
      */
     public function frontendPages(): array
     {
-        return [PostFrontendPage::make()];
+        return [...ArchiveFrontendPages::make(), PostFrontendPage::make()];
     }
 
     /**
