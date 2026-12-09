@@ -5,7 +5,9 @@ All notable changes to Magna Blog are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.4.0] - 2026-12-09
+## [Unreleased]
+
+## [1.5.0] - 2026-12-09
 
 Blog posts get a real search and share head, and the blog gets its listings and a feed.
 Release together with Magna SEO 1.3.0 and Magna Pages 0.9.3-alpha.
@@ -35,6 +37,17 @@ Release together with Magna SEO 1.3.0 and Magna Pages 0.9.3-alpha.
 
 - With a Magna SEO older than 1.3, the blog no longer registers with SEO, and says so in the
   log. Its source implements SEO 1.3 contracts, which an older SEO cannot load.
+
+## [1.4.0] - 2026-11-19
+
+### Added
+
+- **Demo posts leave with their theme's demo content.** With a plugin SDK that defines
+  `RemovesSiteKitRows`, the `blog:posts` section can remove the posts a theme's demo
+  brought, when the site still has them exactly as shipped. They are deleted outright, not
+  trashed: a trashed post keeps its slug and would block both a re-import and the next
+  theme's post of the same name. A featured image goes with its post unless another post
+  uses it. Categories and tags stay. On an older SDK nothing changes.
 
 ## [1.3.1] - 2026-11-18
 

@@ -89,7 +89,7 @@ admin panel.
   a self-healing default ("Uncategorised") category.
 - **Series** — group related posts into an ordered set with automatic previous/next navigation.
 - **Revisions** — every create/update snapshots the post into the core revision store, pruned to a
-  configurable maximum; restore any revision from the editor.
+  configurable maximum. There is no screen for browsing or restoring revisions yet.
 - **Scheduling** — scheduled posts publish automatically when their date arrives.
 - **Delivery API** — read-only JSON for published, public posts, with filtering, search, pagination,
   related posts, adjacent posts, taxonomies, comments and reactions.
@@ -217,7 +217,7 @@ window.magnaBlog.registerTool('myBlock', { class: MyBlockTool, inlineToolbar: tr
 
 Server-side security allowlists (block types, templates, code languages, social networks) live once, in
 PHP, and are shared by the sanitiser and renderer. See
-[docs/adding-a-block.md](docs/adding-a-block.md) for the full block-authoring checklist.
+[docs/07-blog-adding-a-block.md](docs/07-blog-adding-a-block.md) for the full block-authoring checklist.
 
 ## API
 

@@ -61,3 +61,7 @@ The security allowlists that both PHP zones share live in one file —
 If a value can reach the browser, it must survive the sanitiser (step 4) and be
 escaped by the renderer (step 5). The JS (steps 1–2, 6) only shapes the authoring
 experience — never rely on it for safety.
+
+## See also
+
+- [Block editor](/docs/blog-block-editor) — the blocks the editor ships with.
