@@ -33,6 +33,14 @@ it('ships a non-trivial, well-formed editor bundle', function () use ($bundle): 
 
 it('commits the bundle, so a release installed from git carries it', function (): void {
     $root = dirname(__DIR__, 2);
+
+    // A plugin copied into a session worktree has no .git of its own: git then
+    // answers for the enclosing core repository, where plugins-dev is ignored,
+    // and the bundle reads as untracked although the plugin's own repo has it.
+    if (! file_exists($root.'/.git')) {
+        $this->markTestSkipped('Not the plugin\'s own git checkout.');
+    }
+
     $tracked = [];
     $code = 0;
     exec('git -C '.escapeshellarg($root).' ls-files -- dist/blog-editor.js 2>&1', $tracked, $code);
