@@ -43,6 +43,18 @@ The plugin also adds a **Styled FAQ** block to the builder. It has these fields:
 - **First answer**: Closed or Open;
 - **FAQ structured data**: Include or Leave out.
 
+## The magazine front page
+
+Set **Magna Blog → Settings → Front page → Layout** to **Magazine** and the first page of `/blog` becomes a front page:
+
+- **Lead stories.** The five newest posts, as a carousel. Without JavaScript it is a row you can swipe or scroll. A small script adds previous and next buttons and a dot for each story. Nothing moves on its own.
+- **Category sections.** The six categories with the most recently published posts, newest first. Each shows its four newest posts and links to its category listing.
+- **More stories.** The rest of the page's posts.
+
+The lead stories and **More stories** together are exactly the posts of page 1, so page 2 continues where page 1 ends and no post appears twice. Pagination, `rel="prev"` and `rel="next"`, and the posts named in the `Blog` structured data all stay the same as in the list layout.
+
+The first lead image loads at high priority, because it is usually the largest thing on the screen. Every other image loads lazily. Every image carries `width` and `height` in the 16:9 ratio, so a theme that crops images to 16:9 never shifts the layout.
+
 ## Comments on the page
 
 Each post page shows its approved comments, oldest first, with up to 100 top-level comments. While comments are open, the page also shows a comment form.
@@ -84,3 +96,18 @@ Themes style the post page with CSS:
   - `.post-comments__notice` (`--pending`, `--approved`), `.post-comments__closed` and `.post-comments__login`;
   - `form.post-comments__form` with `.post-comments__submit`.
 - The paginated Blog posts block renders core's `magna-pagination` navigation.
+
+Themes style the listings with CSS too:
+
+- The list layout wraps everything in `section.magna-blog-archive`. Its header holds `.archive-title` and `.archive-description`. Each post is an `article.archive-item` with `.archive-item__image`, `.archive-item__title`, `.archive-item__meta` and `.archive-item__summary`. The pager is `nav.archive-pagination` (`__prev`, `__current`, `__next`), and `.archive-feed` holds the RSS link.
+- The magazine layout wraps everything in `.magna-blog-archive.magna-blog-archive--magazine`. Its parts are:
+  - `.archive-header`, with `.archive-title` (and `.archive-title__page` past page 1) and `.archive-description`;
+  - `section.archive-lead[data-blog-slider]`: `.archive-lead__viewport` contains `ol.archive-lead__track`, whose `li.archive-lead__slide` items each hold an `article.archive-lead__story` with `__media`, `__image`, `__body`, `__title` and `__summary`. The controls are `.archive-lead__controls` with `__prev`, `__next`, `__dots` and `__dot` (the current dot has `aria-current="true"`). The controls ship `hidden`, and the script reveals them and adds `.is-enhanced` to the carousel. Lay the track out as a horizontal scroll-snap row;
+  - `section.archive-section` with `.archive-section__header`, `__title`, `__more` and `__description`;
+  - `section.archive-latest` with `.archive-latest__title`;
+  - `.archive-grid` of `article.archive-card`, with `__media`, `__image`, `__body`, `__title` and `__summary`;
+  - `.archive-kicker`, the category link above a title, and `.archive-meta` with `__author` and `__dot`.
+
+## Structured data with Magna SEO
+
+Listings and posts carry a `BreadcrumbList`. A listing's trail is Home, then the blog front page, then the listing. A post's trail is Home, the blog front page, its category when it has one, then the post. The front page's share image is the newest post's featured image.

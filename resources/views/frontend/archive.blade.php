@@ -8,7 +8,13 @@
     with .archive-item__title, .archive-item__meta, .archive-item__summary and
     an optional .archive-item__image; .archive-pagination holds the
     rel=prev / rel=next links.
+
+    With the front page layout set to Magazine, the front listing renders
+    frontend.partials.archive-magazine instead — its hooks are listed there.
 --}}
+@if ($magazine ?? false)
+    @include('blog::frontend.partials.archive-magazine')
+@else
 <section class="magna-blog-archive">
     <header>
         <h1 class="archive-title">{{ $archive->title }}</h1>
@@ -21,7 +27,7 @@
         <article class="archive-item">
             @if ($item['image'])
                 <a href="{{ $item['url'] }}" tabindex="-1" aria-hidden="true">
-                    <img class="archive-item__image" src="{{ $item['image'] }}" alt="" loading="lazy">
+                    <img class="archive-item__image" src="{{ $item['image'] }}" alt="{{ $item['title'] }}" width="1200" height="675" loading="lazy" decoding="async">
                 </a>
             @endif
             <h2 class="archive-item__title"><a href="{{ $item['url'] }}">{{ $item['title'] }}</a></h2>
@@ -41,17 +47,8 @@
         <p class="archive-empty">No posts yet.</p>
     @endforelse
 
-    @if ($pagination->hasPages())
-        <nav class="archive-pagination" aria-label="Pages">
-            @if ($pagination->previousUrl())
-                <a class="archive-pagination__prev" href="{{ $pagination->previousUrl() }}" rel="prev">← Newer posts</a>
-            @endif
-            <span class="archive-pagination__current">Page {{ $pagination->page }} of {{ $pagination->lastPage }}</span>
-            @if ($pagination->nextUrl())
-                <a class="archive-pagination__next" href="{{ $pagination->nextUrl() }}" rel="next">Older posts →</a>
-            @endif
-        </nav>
-    @endif
+    @include('blog::frontend.partials.archive-pagination')
 
     <p class="archive-feed"><a href="{{ $feedUrl }}" type="application/rss+xml">RSS feed</a></p>
 </section>
+@endif

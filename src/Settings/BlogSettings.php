@@ -37,6 +37,14 @@ class BlogSettings extends Settings
     // Permalinks — read only through PostPermalink (links + the post page path).
     public string $permalink_pattern = '/blog/{slug}';
 
+    // Front listing (/blog) — its heading, its meta description, and its shape.
+    public string $front_title = 'Blog';
+
+    public ?string $front_description = null;
+
+    /** 'list' (one column of posts) or 'magazine' (lead stories, category sections, latest grid). */
+    public string $front_layout = 'list';
+
     // Editor
     public int $autosave_interval = 5;
 

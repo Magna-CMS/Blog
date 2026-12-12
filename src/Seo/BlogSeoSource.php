@@ -15,6 +15,7 @@ use Magna\Seo\Contracts\ResolvesSubjectsByPath;
 use Magna\Seo\Contracts\SeoSubjectSource;
 use Magna\Seo\Enums\SubjectType;
 use Magna\Seo\Subjects\SeoAuthor;
+use Magna\Seo\Subjects\SeoCrumb;
 use Magna\Seo\Subjects\SeoImage;
 use Magna\Seo\Subjects\SeoSubject;
 use Magna\Users\User;
@@ -170,6 +171,7 @@ final class BlogSeoSource implements ProvidesFeeds, ResolvesSubjectsByPath, SeoS
                 : null,
             alternates: $this->alternates($post, $permalink),
             images: $this->images($post),
+            breadcrumbs: $this->postCrumbs($post),
             author: $this->author($post),
             raw: $this->postRaw($post),
             modelId: (string) $post->getKey(),
@@ -239,11 +241,22 @@ final class BlogSeoSource implements ProvidesFeeds, ResolvesSubjectsByPath, SeoS
             'feeds' => $this->feeds(),
         ];
 
+        $images = [];
         if ($archive->kind === ArchiveKind::Index) {
+            $items = $archives->items($archive, $locale, $pagination->offset(), $perPage);
             $raw['items'] = array_map(
                 static fn (array $item): array => ['title' => $item['title'], 'url' => url($item['url'])],
-                $archives->items($archive, $locale, $pagination->offset(), $perPage),
+                $items,
             );
+
+            // The newest post's cover is the listing's share image: what a
+            // link to the blog should look like is what the blog leads with.
+            foreach ($items as $item) {
+                if ($item['image'] !== null) {
+                    $images[] = new SeoImage(url: $item['image'], alt: $item['title']);
+                    break;
+                }
+            }
         }
 
         $newest = $archives->posts($archive, $locale)->reorder()->latest('updated_at')->value('updated_at');
@@ -257,8 +270,49 @@ final class BlogSeoSource implements ProvidesFeeds, ResolvesSubjectsByPath, SeoS
             indexable: true,
             updatedAt: $newest !== null ? new DateTimeImmutable((string) $newest) : new DateTimeImmutable,
             excerpt: $archive->description,
+            images: $images,
+            breadcrumbs: $this->archiveCrumbs($archive, $locale),
             raw: $raw,
         );
+    }
+
+    /**
+     * Home › Blog, then the listing itself when it is not the front one. The
+     * listing's own crumb is linked only when something follows it (a post's
+     * trail): the last crumb is the page, and carries no link.
+     *
+     * @return list<SeoCrumb>
+     */
+    private function archiveCrumbs(PostArchive $archive, string $locale, bool $linkLast = false): array
+    {
+        $archives = app(PostArchives::class);
+        $index = $archives->index();
+        $crumbs = [new SeoCrumb('Home', url(app(LocaleUrls::class)->urlFor($locale, '/')))];
+
+        if ($archive->kind !== ArchiveKind::Index) {
+            $crumbs[] = new SeoCrumb($index->title, url($archives->url($index, $locale)));
+        }
+
+        $crumbs[] = new SeoCrumb($archive->title, $linkLast ? url($archives->url($archive, $locale)) : null);
+
+        return $crumbs;
+    }
+
+    /**
+     * Home › Blog › the post's category, when it has one › the post.
+     *
+     * @return list<SeoCrumb>
+     */
+    private function postCrumbs(Post $post): array
+    {
+        $archives = app(PostArchives::class);
+        $category = $post->getRelationValue('category');
+        $parent = $category instanceof Category ? $archives->forCategory($category) : $archives->index();
+
+        return [
+            ...$this->archiveCrumbs($parent, app(PostLocales::class)->servedIn($post->locale), linkLast: true),
+            new SeoCrumb((string) $post->title),
+        ];
     }
 
     /**

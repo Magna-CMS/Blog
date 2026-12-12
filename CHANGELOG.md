@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-12
+
+A magazine front page for the blog, and a search-ready head for `/blog`.
+
+### Added
+
+- **Front page settings** (Blog settings → Front page): the `/blog` title, a description used
+  under the title and as the meta description, and a **Layout** — List (as before) or Magazine.
+- **Magazine layout.** Page 1 of `/blog` shows the five newest posts as lead stories (a carousel
+  that works without JavaScript), a section for each of the six freshest categories with its four
+  newest posts, then the rest of the page. Pages 2 onwards are a plain grid that starts where
+  page 1 ended. The sections load in a fixed number of queries, however many categories there are.
+- **BreadcrumbList** (with Magna SEO) on every listing and post: Home › Blog › category › post.
+- The front listing's share image is the newest post's featured image.
+- Listing items carry their category name and listing URL.
+
+### Changed
+
+- Listing images carry `width`/`height` (16:9), `decoding="async"` and the post title as `alt`.
+
 ## [1.5.0] - 2026-12-09
 
 Blog posts get a real search and share head, and the blog gets its listings and a feed.

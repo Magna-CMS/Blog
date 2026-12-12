@@ -9,6 +9,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -81,6 +82,9 @@ class BlogSettingsPage extends Page implements HasForms
             'auto_generate_slug' => $settings->auto_generate_slug,
             'allow_manual_slug' => $settings->allow_manual_slug,
             'permalink_pattern' => $settings->permalink_pattern,
+            'front_title' => $settings->front_title,
+            'front_description' => $settings->front_description,
+            'front_layout' => $settings->front_layout,
             'autosave_interval' => $settings->autosave_interval,
             'default_category_id' => $settings->default_category_id,
             'default_locale' => $settings->default_locale,
@@ -135,6 +139,30 @@ class BlogSettingsPage extends Page implements HasForms
                     ->schema([
                         TextInput::make('permalink_pattern')
                             ->helperText('e.g. /blog/{slug}, /blog/{year}/{slug}, /blog/{category}/{slug}. Each token must be a whole segment and {slug} is required — otherwise /blog/{slug} is used. Changing it redirects the old URL of every published post to its new one (through the redirects of Magna Pages).'),
+                    ]),
+
+                Section::make('Front page')
+                    ->description('The listing at /blog: its heading and title, the description search engines and link previews show, and its layout.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('front_title')
+                            ->label('Title')
+                            ->maxLength(80)
+                            ->required(),
+                        Select::make('front_layout')
+                            ->label('Layout')
+                            ->options([
+                                'list' => 'List — one post after another',
+                                'magazine' => 'Magazine — lead stories, a section per category, then the latest',
+                            ])
+                            ->native(false)
+                            ->required(),
+                        Textarea::make('front_description')
+                            ->label('Description')
+                            ->rows(2)
+                            ->maxLength(300)
+                            ->helperText('One or two sentences on what the blog covers. Used as the meta description and under the title.')
+                            ->columnSpanFull(),
                     ]),
 
                 Section::make('Editor')
@@ -251,6 +279,9 @@ class BlogSettingsPage extends Page implements HasForms
         $settings->auto_generate_slug = (bool) $data['auto_generate_slug'];
         $settings->allow_manual_slug = (bool) $data['allow_manual_slug'];
         $settings->permalink_pattern = (string) $data['permalink_pattern'];
+        $settings->front_title = trim((string) $data['front_title']);
+        $settings->front_description = trim((string) ($data['front_description'] ?? '')) ?: null;
+        $settings->front_layout = $data['front_layout'] === 'magazine' ? 'magazine' : 'list';
         $settings->autosave_interval = (int) $data['autosave_interval'];
         $settings->default_category_id = $data['default_category_id'] ? (int) $data['default_category_id'] : null;
         $settings->default_locale = Locales::has((string) $data['default_locale']) ? (string) $data['default_locale'] : 'en';

@@ -7,6 +7,7 @@ namespace MagnaCms\Blog\Frontend;
 use Magna\Frontend\FrontendPageDataProvider;
 use Magna\Frontend\FrontendPageResult;
 use Magna\Frontend\RenderContext;
+use MagnaCms\Blog\Archives\MagazineFront;
 use MagnaCms\Blog\Archives\PostArchives;
 use MagnaCms\Blog\Blocks\DataSources\PostsSource;
 use MagnaCms\Blog\Feed\RssFeed;
@@ -29,6 +30,7 @@ final class ArchivePageProvider implements FrontendPageDataProvider
 {
     public function __construct(
         private readonly PostArchives $archives,
+        private readonly MagazineFront $magazine,
         private readonly RenderContext $context,
         private readonly GuestCacheability $cacheability,
     ) {}
@@ -47,13 +49,20 @@ final class ArchivePageProvider implements FrontendPageDataProvider
 
         $perPage = PostArchives::perPage();
         $pagination = $this->context->paginate($this->archives->count($archive, $locale), $perPage);
+        $items = $pagination->isOutOfRange()
+            ? []
+            : $this->archives->items($archive, $locale, $pagination->offset(), $perPage);
+
+        $magazine = $this->magazine->applies($archive);
+        $layout = $magazine
+            ? $this->magazine->compose($items, $pagination->page, $locale)
+            : ['lead' => [], 'items' => $items, 'sections' => []];
 
         return new FrontendPageResult(
             data: [
                 'archive' => $archive,
-                'items' => $pagination->isOutOfRange()
-                    ? []
-                    : $this->archives->items($archive, $locale, $pagination->offset(), $perPage),
+                'magazine' => $magazine,
+                ...$layout,
                 'pagination' => $pagination,
                 'feedUrl' => RssFeed::PATH,
             ],

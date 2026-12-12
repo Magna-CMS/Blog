@@ -16,6 +16,16 @@ Saving this page purges the blog's cached public pages. If you changed the perma
 | **Enable revisions** | When off, saves record no revisions. See [Revisions](/docs/blog-revisions). |
 | **Max revisions** (1–200) | How many revisions are kept per post. Older ones are pruned on each new revision. |
 
+### Front page
+
+These shape the listing at `/blog`.
+
+| Setting | Effect |
+|---|---|
+| **Title** | The listing's heading, page title and `Blog` name in structured data. The default is `Blog`. |
+| **Description** | One or two sentences shown under the title, and used as the page's meta description. |
+| **Layout** | **List** shows one post after another (the default). **Magazine** turns the first page into a front page: the five newest posts as lead stories in a carousel, a section for each of the six categories with the most recent posts (four posts each), then the rest of the page's posts. Later pages are a plain grid. Category, tag and author listings always use the list. See [Public post pages](/docs/blog-public-post-pages#the-magazine-front-page). |
+
 ### Permalinks
 
 | Setting | Effect |

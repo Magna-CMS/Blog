@@ -32,6 +32,8 @@ use MagnaCms\Blog\Support\PostPermalink;
  * (`ada-lovelace`), or `author-{id}` when the name slugs to nothing. Two
  * authors whose names slug alike share a URL, and the first by id answers
  * it — a known limit until users carry a public handle.
+ *
+ * @phpstan-type ArchiveItem array{title: string, url: string, summary: string|null, image: string|null, date: CarbonInterface|null, author: string|null, category: string|null, category_url: string|null}
  */
 final class PostArchives
 {
@@ -41,6 +43,12 @@ final class PostArchives
     /** The longest page a listing serves, whatever the setting says. */
     private const MAX_PER_PAGE = 50;
 
+    /**
+     * What item() reads off a post. The category is loaded whole enough for
+     * a label and a link, which also covers a permalink pattern that uses it.
+     */
+    public const ITEM_RELATIONS = ['author:id,name', 'category:id,name,slug'];
+
     public function __construct(private readonly LocaleUrls $locales) {}
 
     /** Posts per listing page: the blog's setting, held to a sane range. */
@@ -49,9 +57,19 @@ final class PostArchives
         return max(1, min(self::MAX_PER_PAGE, BlogSettings::get()->posts_per_page));
     }
 
+    /** The front listing, titled and described by the blog's settings. */
     public function index(): PostArchive
     {
-        return new PostArchive(ArchiveKind::Index, 'Blog', self::BASE);
+        $settings = BlogSettings::get();
+        $title = trim($settings->front_title);
+        $description = trim((string) $settings->front_description);
+
+        return new PostArchive(
+            ArchiveKind::Index,
+            $title !== '' ? $title : 'Blog',
+            self::BASE,
+            $description !== '' ? $description : null,
+        );
     }
 
     /**
@@ -148,31 +166,57 @@ final class PostArchives
      * One page of a listing, shaped for the view and the feed of links in
      * structured data.
      *
-     * @return list<array{title: string, url: string, summary: string|null, image: string|null, date: CarbonInterface|null, author: string|null}>
+     * @return list<ArchiveItem>
      */
     public function items(PostArchive $archive, string $locale, int $offset, int $limit): array
     {
         $permalink = PostPermalink::fromSettings();
-        $with = ['author:id,name'];
-        if ($permalink->usesCategory()) {
-            $with[] = 'category:id,slug';
-        }
 
-        $items = [];
-        foreach ($this->posts($archive, $locale)->with($with)->offset($offset)->limit($limit)->get() as $post) {
-            $image = trim((string) ($post->featured_image ?? ''));
+        $posts = $this->posts($archive, $locale)->with(self::ITEM_RELATIONS)->offset($offset)->limit($limit)->get();
 
-            $items[] = [
-                'title' => (string) $post->title,
-                'url' => $permalink->url($post),
-                'summary' => $post->summary(),
-                'image' => $image !== '' ? Storage::disk('public')->url($image) : null,
-                'date' => $post->published_at ?? $post->created_at,
-                'author' => $post->author?->name,
-            ];
-        }
+        return array_values($posts->map(fn (Post $post): array => $this->item($post, $permalink, $locale))->all());
+    }
 
-        return $items;
+    /**
+     * A post as a listing item: what a card shows, every string a link or a
+     * label, nothing the view must look up. Reads only ITEM_RELATIONS, so a
+     * caller that eager-loads them maps a whole page in no further queries.
+     *
+     * @return ArchiveItem
+     */
+    public function item(Post $post, PostPermalink $permalink, string $locale): array
+    {
+        $image = trim((string) ($post->featured_image ?? ''));
+        $category = $post->getRelationValue('category');
+
+        return [
+            'title' => (string) $post->title,
+            'url' => $permalink->url($post),
+            'summary' => $post->summary(),
+            'image' => $image !== '' ? Storage::disk('public')->url($image) : null,
+            'date' => $post->published_at ?? $post->created_at,
+            'author' => $post->author?->name,
+            'category' => $category instanceof Category ? (string) $category->name : null,
+            'category_url' => $category instanceof Category ? $this->url($this->categoryArchive($category), $locale) : null,
+        ];
+    }
+
+    /** A category's listing, for a magazine section heading. */
+    public function forCategory(Category $category): PostArchive
+    {
+        return $this->categoryArchive($category);
+    }
+
+    /**
+     * The visibility rule every listing applies, on any post query — a
+     * listing's own, or the magazine's per-category read.
+     *
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
+    public static function constrainVisible(Builder $query, string $locale): Builder
+    {
+        return $query->live()->public()->whereNull('password')->servedIn($locale);
     }
 
     /** How many posts a listing has in the locale. */
@@ -205,7 +249,7 @@ final class PostArchives
     /** @return Builder<Post> */
     private function visiblePosts(string $locale): Builder
     {
-        return Post::query()->live()->public()->whereNull('password')->servedIn($locale);
+        return self::constrainVisible(Post::query(), $locale);
     }
 
     private function category(string $slug): ?PostArchive
