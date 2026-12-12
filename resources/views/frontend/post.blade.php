@@ -10,8 +10,19 @@
     comments section (partials/comments) as a SIBLING after </article>, so
     a theme's `article > nav` rule never reaches it.
 
+    A post with no featured image gets a generated cover instead:
+    div.featured.featured--fallback (role-less, aria-hidden — it is
+    decoration) carrying its gradient inline and the category name in
+    .featured__label. Tags are links to their listings:
+    ul.post-tags > li > a.post-tags__tag.
+
     $bodyHtml is BlockRenderer output: content sanitised by EditorJsSanitizer
-    on save, every attribute escaped on render.
+    on save, every attribute escaped on render. Block class hooks a theme can
+    style there: .faq[data-template] > details.faq__item > summary.faq__question
+    + div.faq__answer; details.magna-details > summary + .magna-details__body;
+    .cta (.cta--custom when the author picked a background) > h3.cta__title,
+    div.cta__text, a.btn.cta__button; .callout.callout-{type}; .pullquote;
+    .checklist; .gallery; .cover; .embed; .link-card; .footnotes.
 --}}
 @if ($stylesheet)
     <link rel="stylesheet" href="{{ $stylesheet }}">
@@ -33,15 +44,21 @@
     </header>
 
     @if ($featuredImage)
-        <img class="featured" src="{{ $featuredImage }}" alt="">
+        <img class="featured" src="{{ $featuredImage }}" alt="{{ $post->title }}" fetchpriority="high">
+    @elseif ($featuredFallback ?? null)
+        <div class="featured featured--fallback" style="{{ $featuredFallback }}" aria-hidden="true">
+            @if ($categoryName ?? null)
+                <span class="featured__label">{{ $categoryName }}</span>
+            @endif
+        </div>
     @endif
 
     <div class="post-body">{!! $bodyHtml !!}</div>
 
     @if ($tags !== [])
-        <ul class="post-tags">
+        <ul class="post-tags" aria-label="Tags">
             @foreach ($tags as $tag)
-                <li>{{ $tag }}</li>
+                <li><a class="post-tags__tag" href="{{ $tag['url'] }}" rel="tag">{{ $tag['name'] }}</a></li>
             @endforeach
         </ul>
     @endif

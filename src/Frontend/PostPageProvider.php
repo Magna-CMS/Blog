@@ -11,13 +11,17 @@ use Illuminate\Support\Facades\Storage;
 use Magna\Frontend\FrontendPageDataProvider;
 use Magna\Frontend\FrontendPageResult;
 use Magna\Frontend\RenderContext;
+use MagnaCms\Blog\Archives\PostArchives;
 use MagnaCms\Blog\Blocks\DataSources\PostsSource;
 use MagnaCms\Blog\Http\Resources\DynamicBlockResolver;
 use MagnaCms\Blog\Listeners\PurgePublicBlogCache;
+use MagnaCms\Blog\Models\Category;
 use MagnaCms\Blog\Models\Post;
+use MagnaCms\Blog\Models\Tag;
 use MagnaCms\Blog\Seo\PostSeoMeta;
 use MagnaCms\Blog\Support\BlockRenderer;
 use MagnaCms\Blog\Support\CommentPolicy;
+use MagnaCms\Blog\Support\FallbackCover;
 use MagnaCms\Blog\Support\PostPermalink;
 use MagnaCms\Blog\Support\PublicPostLookup;
 
@@ -46,6 +50,7 @@ final class PostPageProvider implements FrontendPageDataProvider
         private readonly AuthFactory $auth,
         private readonly PublicPostLookup $posts,
         private readonly GuestCacheability $cacheability,
+        private readonly PostArchives $archives,
     ) {}
 
     /**
@@ -55,13 +60,16 @@ final class PostPageProvider implements FrontendPageDataProvider
     {
         $permalink = PostPermalink::fromSettings();
         $locale = $this->context->locale();
-        $post = $this->posts->find($params, $locale, ['author:id,name', 'tags:id,name,slug']);
+        $post = $this->posts->find($params, $locale, ['author:id,name', 'category:id,name,slug', 'tags:id,name,slug']);
 
         if ($post === null) {
             return null;
         }
 
         $content = is_array($post->content) ? $post->content : ['blocks' => []];
+        $featuredImage = $this->imageUrl($post->featured_image);
+        $category = $post->getRelationValue('category');
+        $category = $category instanceof Category ? $category : null;
 
         return new FrontendPageResult(
             data: [
@@ -70,8 +78,13 @@ final class PostPageProvider implements FrontendPageDataProvider
                 'readingTime' => $post->readingTimeMinutes(),
                 'authorName' => $post->author?->name,
                 'publishedAt' => $post->published_at ?? $post->created_at,
-                'featuredImage' => $this->imageUrl($post->featured_image),
-                'tags' => $post->tags->pluck('name')->all(),
+                'featuredImage' => $featuredImage,
+                'featuredFallback' => $featuredImage === null ? FallbackCover::for($category?->slug, (string) $post->slug)['style'] : null,
+                'categoryName' => $category?->name,
+                'tags' => array_values($post->tags->map(fn (Tag $tag): array => [
+                    'name' => (string) $tag->name,
+                    'url' => $this->archives->tagUrl($tag, $locale),
+                ])->all()),
                 'previous' => $this->neighbour($post, 'prev', $permalink, $locale),
                 'next' => $this->neighbour($post, 'next', $permalink, $locale),
                 'stylesheet' => $this->stylesheet(),

@@ -8,6 +8,10 @@
         <a class="archive-card__media" href="{{ $item['url'] }}" tabindex="-1" aria-hidden="true">
             <img class="archive-card__image" src="{{ $item['image'] }}" alt="{{ $item['title'] }}" width="1200" height="675" loading="lazy" decoding="async">
         </a>
+    @elseif ($item['cover'] ?? null)
+        <a class="archive-card__media" href="{{ $item['url'] }}" tabindex="-1" aria-hidden="true">
+            @include('blog::frontend.partials.archive-cover', ['class' => 'archive-card__image'])
+        </a>
     @endif
     <div class="archive-card__body">
         @if ($showCategory && $item['category'] && $item['category_url'])

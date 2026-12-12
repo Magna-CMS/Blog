@@ -124,8 +124,8 @@ it('emits FAQPage structured data, and leaves it out when asked', function (): v
 });
 
 it('opens the first answer only when told to', function (): void {
-    expect(resolveFaq(['items' => faqItems(), 'open_first' => 'yes']))->toContain('<details open>');
-    expect(resolveFaq(['items' => faqItems()]))->not->toContain('<details open>');
+    expect(resolveFaq(['items' => faqItems(), 'open_first' => 'yes']))->toContain('<details class="faq__item" open>');
+    expect(resolveFaq(['items' => faqItems()]))->not->toContain('<details class="faq__item" open>');
 });
 
 it('renders nothing at all until it has a question', function (): void {

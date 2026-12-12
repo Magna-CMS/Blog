@@ -29,6 +29,10 @@
                 <a href="{{ $item['url'] }}" tabindex="-1" aria-hidden="true">
                     <img class="archive-item__image" src="{{ $item['image'] }}" alt="{{ $item['title'] }}" width="1200" height="675" loading="lazy" decoding="async">
                 </a>
+            @elseif ($item['cover'] ?? null)
+                <a href="{{ $item['url'] }}" tabindex="-1" aria-hidden="true">
+                    @include('blog::frontend.partials.archive-cover', ['class' => 'archive-item__image'])
+                </a>
             @endif
             <h2 class="archive-item__title"><a href="{{ $item['url'] }}">{{ $item['title'] }}</a></h2>
             <div class="archive-item__meta">

@@ -90,6 +90,13 @@ A post published for a future date appears on time without another save, and a c
 Themes style the post page with CSS:
 
 - The `<article>` sits directly inside `.magna-frontend-page--content`, with `.post-title`, `.post-meta` (`.who`, `.dot`), `.featured`, `.post-body` and `.post-nav`. A reading-time label uses `.reading-time`.
+- A post with no featured image gets a generated cover instead: `div.featured.featured--fallback`, with its gradient as an inline style (the two colours are also set as `--fallback-from` and `--fallback-to`) and the category name in `.featured__label`. Listings use the same hook on their own image class, for example `span.archive-card__image.featured--fallback`.
+- Tags are `ul.post-tags > li > a.post-tags__tag`, each linking to its tag listing.
+- Blocks inside `.post-body` carry these hooks:
+  - FAQ: `.faq[data-template]` holding `details.faq__item`, each with `summary.faq__question` and `div.faq__answer`;
+  - Details: `details.magna-details` with `summary` and `.magna-details__body`;
+  - Call to action: `.cta`, plus `.cta--custom` when the author picked a background, holding `h3.cta__title`, `div.cta__text` and `a.btn.cta__button`. The button's colours are inline, so a theme restyling it needs `!important`;
+  - Others: `.callout.callout-{type}`, `.pullquote`, `.checklist`, `.gallery`, `.cover`, `.embed`, `.link-card` and `section.footnotes`.
 - The comments section follows the article as `section.post-comments#comments`, with these classes:
   - `.post-comments__title` and `.post-comments__list`;
   - `li.post-comment#comment-{id}`, containing `.post-comment__meta`, `.post-comment__author`, `.post-comment__date`, `.post-comment__text`, `details.post-comment__reply` and `.post-comment__replies`, with `.post-comment--reply` on replies;

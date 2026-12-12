@@ -14,6 +14,7 @@ use MagnaCms\Blog\Models\Category;
 use MagnaCms\Blog\Models\Post;
 use MagnaCms\Blog\Models\Tag;
 use MagnaCms\Blog\Settings\BlogSettings;
+use MagnaCms\Blog\Support\FallbackCover;
 use MagnaCms\Blog\Support\PostPermalink;
 
 /**
@@ -33,7 +34,7 @@ use MagnaCms\Blog\Support\PostPermalink;
  * authors whose names slug alike share a URL, and the first by id answers
  * it — a known limit until users carry a public handle.
  *
- * @phpstan-type ArchiveItem array{title: string, url: string, summary: string|null, image: string|null, date: CarbonInterface|null, author: string|null, category: string|null, category_url: string|null}
+ * @phpstan-type ArchiveItem array{title: string, url: string, summary: string|null, image: string|null, date: CarbonInterface|null, author: string|null, category: string|null, category_url: string|null, cover: string|null}
  */
 final class PostArchives
 {
@@ -198,7 +199,15 @@ final class PostArchives
             'author' => $post->author?->name,
             'category' => $category instanceof Category ? (string) $category->name : null,
             'category_url' => $category instanceof Category ? $this->url($this->categoryArchive($category), $locale) : null,
+            // The inline style of the generated cover, for a post with no image.
+            'cover' => $image === '' ? FallbackCover::for($category instanceof Category ? (string) $category->slug : null, (string) $post->slug)['style'] : null,
         ];
+    }
+
+    /** A tag's listing URL in the locale, for a post's tag links. */
+    public function tagUrl(Tag $tag, string $locale): string
+    {
+        return $this->url($this->tagArchive($tag), $locale);
     }
 
     /** A category's listing, for a magazine section heading. */

@@ -823,3 +823,19 @@ sub, sup { font-size: 0.75em; line-height: 0; }
 .link-card__desc { display: block; font-size: 0.9rem; color: var(--muted, #64748b); margin-top: 0.2rem; }
 .link-card__host { display: block; font-size: 0.78rem; color: var(--muted, #64748b); margin-top: 0.35rem; }
 .link-plain a { color: var(--brand, #6366f1); }
+
+/* ── Public post page: generated cover, tag chips, CTA box ─────────────
+   Baselines for a site whose theme styles none of these; a theme restyles
+   them through the same hooks (see blog::frontend.post). Colours are
+   translucent so they read on a light page and a dark one alike. */
+.featured.featured--fallback { position: relative; display: flex; align-items: flex-end; width: 100%; margin: 1.5rem 0; border-radius: 12px; overflow: hidden; }
+.featured--fallback .featured__label { margin: 1rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: rgba(255,255,255,.16); color: #fff; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.post-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.post-tags__tag { display: inline-block; padding: 0.3rem 0.85rem; border: 1px solid rgba(100,116,139,.35); border-radius: 999px; color: inherit; font-size: 0.85rem; text-decoration: none; }
+.post-tags__tag:hover { border-color: currentColor; }
+.cta { margin: 2rem 0; padding: 2rem 1.5rem; border: 1px solid rgba(100,116,139,.25); border-radius: 14px; }
+.cta:not(.cta--custom) { background: rgba(100,116,139,.08); }
+.cta__title { margin: 0 0 0.5rem; font-size: 1.35rem; line-height: 1.25; }
+.cta__text { margin: 0 0 1.25rem; opacity: 0.85; }
+.cta__button { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.faq__question { cursor: pointer; }

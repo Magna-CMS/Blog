@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-12
+
+Posts without a featured image, and post-body blocks a theme can style.
+
+### Added
+
+- **Generated covers.** A post with no featured image shows a gradient cover with its category
+  name in the post header, the magazine lead carousel and sections, the card grid and the list,
+  instead of nothing. It is worked out from the category and the slug, so posts in one category
+  share a colour family and the same post looks the same on every request. It is pure markup: no
+  file, no upload, no database change. Hook: `.featured--fallback` with `.featured__label`.
+- **Class hooks on post-body blocks.** FAQ items render as `details.faq__item` with
+  `summary.faq__question` and `div.faq__answer`; a call to action renders as `.cta`
+  (`.cta--custom` when the author chose a background) with `h3.cta__title`, `div.cta__text` and
+  `a.btn.cta__button`. The full list is in the post view's header and in the docs.
+- **Baseline styles** for the generated cover, tag chips and the call-to-action box in the post
+  stylesheet, so a site whose theme styles none of them still looks finished.
+
+### Changed
+
+- Post tags are links to their tag listings (`a.post-tags__tag`, `rel="tag"`) instead of plain text.
+- The post's featured image carries the post title as its alt text and loads at high priority.
+
 ## [1.6.0] - 2026-12-12
 
 A magazine front page for the blog, and a search-ready head for `/blog`.

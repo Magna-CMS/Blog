@@ -487,10 +487,8 @@ final class BlockRenderer
     {
         $align = in_array($d['align'] ?? '', ['left', 'center', 'right'], true) ? $d['align'] : 'center';
         $bg = $this->hex($d['background'] ?? '', '');
-        $boxStyle = 'text-align:'.$align;
-        if ($bg !== '') {
-            $boxStyle .= ';background:'.$bg.';color:'.$this->contrastText($bg);
-        }
+        $boxStyle = 'text-align:'.$align.($bg !== '' ? ';background:'.$bg.';color:'.$this->contrastText($bg) : '');
+        $boxClass = $bg !== '' ? 'cta cta--custom' : 'cta';
 
         $button = '';
         $href = $this->cleanUrlOut($d['buttonUrl'] ?? '');
@@ -500,10 +498,10 @@ final class BlockRenderer
             $btnCss = 'border:1.5px solid '.$color.($outline
                 ? ';background:transparent;color:'.$color
                 : ';background:'.$color.';color:#fff');
-            $button = '<a class="btn" href="'.$this->esc($href).'" style="'.$btnCss.'">'.$this->esc($d['buttonLabel'] ?? 'Learn more').'</a>';
+            $button = '<a class="btn cta__button" href="'.$this->esc($href).'" style="'.$btnCss.'">'.$this->esc($d['buttonLabel'] ?? 'Learn more').'</a>';
         }
 
-        return '<div class="cta" style="'.$this->esc($boxStyle).'"><h3>'.$this->esc($d['title'] ?? '').'</h3><div>'.$this->html($d['text'] ?? '').'</div>'.$button.'</div>';
+        return '<div class="'.$boxClass.'" style="'.$this->esc($boxStyle).'"><h3 class="cta__title">'.$this->esc($d['title'] ?? '').'</h3><div class="cta__text">'.$this->html($d['text'] ?? '').'</div>'.$button.'</div>';
     }
 
     private const BUTTON_PAD = ['sm' => '0.35rem 0.75rem', 'md' => '0.55rem 1.1rem', 'lg' => '0.75rem 1.6rem'];
@@ -623,7 +621,7 @@ final class BlockRenderer
         foreach ($items as $item) {
             if (is_array($item)) {
                 $open = ($openFirst && $first) ? ' open' : '';
-                $out .= '<details'.$open.'><summary>'.$this->esc($item['question'] ?? '').'</summary><div>'.$this->html($item['answer'] ?? '').'</div></details>';
+                $out .= '<details class="faq__item"'.$open.'><summary class="faq__question">'.$this->esc($item['question'] ?? '').'</summary><div class="faq__answer">'.$this->html($item['answer'] ?? '').'</div></details>';
                 $first = false;
             }
         }

@@ -16,6 +16,10 @@
                                 <img class="archive-lead__image" src="{{ $item['image'] }}" alt="{{ $item['title'] }}" width="1200" height="675"
                                      @if ($loop->first) fetchpriority="high" @else loading="lazy" decoding="async" @endif>
                             </a>
+                        @elseif ($item['cover'] ?? null)
+                            <a class="archive-lead__media" href="{{ $item['url'] }}" tabindex="-1" aria-hidden="true">
+                                @include('blog::frontend.partials.archive-cover', ['class' => 'archive-lead__image'])
+                            </a>
                         @endif
                         <div class="archive-lead__body">
                             @if ($item['category'] && $item['category_url'])

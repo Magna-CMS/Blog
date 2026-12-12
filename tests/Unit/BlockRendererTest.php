@@ -186,6 +186,14 @@ final class BlockRendererTest extends TestCase
         // Outline button: transparent bg, coloured border + text.
         $this->assertStringContainsString('border:1.5px solid #16a34a', $html);
         $this->assertStringContainsString('background:transparent;color:#16a34a', $html);
+
+        // Class hooks a theme styles: an author-chosen background is marked,
+        // so a theme can restyle only the CTAs that left it to the theme.
+        $this->assertStringContainsString('<div class="cta cta--custom"', $html);
+        $this->assertStringContainsString('<h3 class="cta__title">Join</h3><div class="cta__text">now</div><a class="btn cta__button"', $html);
+
+        $plain = $this->renderer->render(['blocks' => [['type' => 'cta', 'data' => ['title' => 'Go']]]]);
+        $this->assertStringContainsString('<div class="cta" style="text-align:center">', $plain);
     }
 
     public function test_it_renders_callout_icon_by_type(): void
@@ -216,8 +224,8 @@ final class BlockRendererTest extends TestCase
         ]]);
 
         // First item open, second closed.
-        $this->assertStringContainsString('<details open><summary>Q1', $html);
-        $this->assertStringContainsString('<details><summary>Q2', $html);
+        $this->assertStringContainsString('<details class="faq__item" open><summary class="faq__question">Q1', $html);
+        $this->assertStringContainsString('<details class="faq__item"><summary class="faq__question">Q2', $html);
         // JSON-LD schema emitted.
         $this->assertStringContainsString('application/ld+json', $html);
         $this->assertStringContainsString('"@type":"FAQPage"', $html);
