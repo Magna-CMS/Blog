@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Filament\Facades\Filament;
+use Illuminate\Container\Container;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 use Magna\Auth\Role;
@@ -22,6 +24,8 @@ use MagnaCms\Blog\Models\Post;
 use MagnaCms\Blog\Seo\BlogSeoSource;
 use MagnaCms\Blog\Seo\PostSeoMeta;
 use MagnaCms\Blog\Settings\BlogSettings;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 uses(PluginTestCase::class);
 
@@ -75,6 +79,32 @@ it('registers the blog subject source with the SEO registry', function (): void 
 
     expect($registry->has('blog'))->toBeTrue()
         ->and($registry->get('blog'))->toBeInstanceOf(BlogSeoSource::class);
+});
+
+it('registers the blog source even when the registry was resolved before the blog booted', function (): void {
+    // A singleton's resolving callbacks run only when it is built, so a
+    // registry another plugin resolved first would never see a blog that
+    // only listened for it. A fresh container has no earlier callbacks; the
+    // global instance it claims is handed back before the test ends.
+    $original = Container::getInstance();
+    $app = new Application(base_path());
+    $app->instance(LoggerInterface::class, new NullLogger);
+    $app->singleton(SeoSourceRegistry::class);
+    $registry = $app->make(SeoSourceRegistry::class);
+
+    PostSeoMeta::registerSource($app);
+    $hasBlog = $registry->has('blog');
+
+    // And when the registry is built after the blog boots.
+    $later = new Application(base_path());
+    $later->instance(LoggerInterface::class, new NullLogger);
+    $later->singleton(SeoSourceRegistry::class);
+    PostSeoMeta::registerSource($later);
+
+    $laterHasBlog = $later->make(SeoSourceRegistry::class)->has('blog');
+    Container::setInstance($original);
+
+    expect($hasBlog)->toBeTrue()->and($laterHasBlog)->toBeTrue();
 });
 
 it('maps a live public post to an SEO subject', function (): void {

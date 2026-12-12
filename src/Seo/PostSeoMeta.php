@@ -124,11 +124,21 @@ final class PostSeoMeta
             return;
         }
 
-        $app->afterResolving(SeoSourceRegistry::class, static function (SeoSourceRegistry $registry): void {
+        $source = static function (SeoSourceRegistry $registry): void {
             if (! $registry->has('blog')) {
                 $registry->register(new BlogSeoSource);
             }
-        });
+        };
+
+        // A singleton's resolving callbacks fire only when it is built: if
+        // anything resolved the registry before the blog booted, a callback
+        // alone would never run and the blog would be missing from every
+        // head, sitemap and scan. Magna Pages guards the same case.
+        if ($app->resolved(SeoSourceRegistry::class)) {
+            $source($app->make(SeoSourceRegistry::class));
+        } else {
+            $app->afterResolving(SeoSourceRegistry::class, $source);
+        }
     }
 
     /**

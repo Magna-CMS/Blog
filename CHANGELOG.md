@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-12
+
+### Fixed
+
+- **The blog could miss Magna SEO entirely when SEO's registry was built first.** The blog
+  joined the registry only by listening for it to be built, and a container builds a singleton
+  once: if anything resolved the registry before the blog booted, the blog never joined, and its
+  posts and listings lost their structured data, sitemap and scan entries. It now joins an
+  already-built registry directly.
+- A published Magna Pages page at `/blog` takes over only the front listing: posts and every
+  other listing keep their own head, and a test now pins that.
+
+Note: posts and listings drawn by Magna Pages get the blog's head (BlogPosting, Blog,
+BreadcrumbList) only with a Pages release that asks SEO by path (0.9.3-alpha and later). An
+older Pages gives them its minimal page head whatever the blog version.
+
 ## [1.6.1] - 2026-12-12
 
 Posts without a featured image, and post-body blocks a theme can style.

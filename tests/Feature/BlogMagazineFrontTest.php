@@ -16,6 +16,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Magna\Auth\Role;
+use Magna\Content\EntryManager;
 use Magna\Plugins\PluginManager;
 use Magna\Seo\Contracts\ResolvesSubjectsByPath;
 use Magna\Testing\PluginTestCase;
@@ -233,4 +235,38 @@ it('trails a post through its category in the BreadcrumbList', function (): void
 
     expect(array_column($crumbs, 'name'))->toBe(['Home', 'Lekha Journal', 'GST', 'Filing GSTR-1'])
         ->and(array_column($crumbs, 'item'))->toBe(['http://localhost', 'http://localhost/blog', 'http://localhost/blog/category/gst']);
+});
+
+it('keeps the structured data of posts and listings when a published page shadows /blog', function (): void {
+    // Lekha's case: an editor's own page at /blog takes the front listing,
+    // and must take nothing else — every post and every other listing is
+    // still the blog's, with the blog's subject in the head.
+    $gst = Category::create(['name' => 'GST', 'slug' => 'gst']);
+    magazinePost('Filing GSTR-1', 2, $gst);
+
+    $role = Role::factory()->create();
+    $role->grant('panel.access', 'pages.content', 'pages.layout', 'pages.publish');
+    $author = User::factory()->create();
+    $author->assignRole($role);
+    $manager = app(EntryManager::class);
+    $entry = $manager->create('page', [
+        'title' => 'Our blog', 'slug' => 'blog',
+        'blocks_data' => [[
+            'id' => 'sec-sh', 'type' => 'section', 'settings' => [],
+            'columns' => [[
+                'id' => 'col-sh', 'span' => 12, 'settings' => [],
+                'blocks' => [['id' => 'blk-sh', 'block' => 'heading', 'settings' => [], 'data' => ['text' => 'Editor front page']]],
+            ]],
+        ]],
+    ], $author->id);
+    $manager->publish($entry, actorId: $author->id);
+
+    expect((string) $this->get('/blog')->assertOk()->getContent())->toContain('Editor front page');
+
+    $post = magazineGraph((string) $this->get('/blog/filing-gstr-1')->assertOk()->getContent());
+    expect($post)->toHaveKeys(['BlogPosting', 'BreadcrumbList'])
+        ->and(array_column($post['BreadcrumbList']['itemListElement'], 'name'))->toBe(['Home', 'Blog', 'GST', 'Filing GSTR-1']);
+
+    expect(magazineGraph((string) $this->get('/blog/category/gst')->assertOk()->getContent()))
+        ->toHaveKey('BreadcrumbList');
 });
