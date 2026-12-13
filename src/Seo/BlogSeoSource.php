@@ -20,6 +20,7 @@ use Magna\Seo\Subjects\SeoImage;
 use Magna\Seo\Subjects\SeoSubject;
 use Magna\Users\User;
 use MagnaCms\Blog\Archives\ArchiveKind;
+use MagnaCms\Blog\Archives\BlogCrumbs;
 use MagnaCms\Blog\Archives\PostArchive;
 use MagnaCms\Blog\Archives\PostArchives;
 use MagnaCms\Blog\Feed\RssFeed;
@@ -277,42 +278,31 @@ final class BlogSeoSource implements ProvidesFeeds, ResolvesSubjectsByPath, SeoS
     }
 
     /**
-     * Home › Blog, then the listing itself when it is not the front one. The
-     * listing's own crumb is linked only when something follows it (a post's
-     * trail): the last crumb is the page, and carries no link.
+     * The visible trail's crumbs (BlogCrumbs), with absolute URLs.
      *
      * @return list<SeoCrumb>
      */
-    private function archiveCrumbs(PostArchive $archive, string $locale, bool $linkLast = false): array
+    private function archiveCrumbs(PostArchive $archive, string $locale): array
     {
-        $archives = app(PostArchives::class);
-        $index = $archives->index();
-        $crumbs = [new SeoCrumb('Home', url(app(LocaleUrls::class)->urlFor($locale, '/')))];
+        return self::seoCrumbs(app(BlogCrumbs::class)->forArchive($archive, $locale));
+    }
 
-        if ($archive->kind !== ArchiveKind::Index) {
-            $crumbs[] = new SeoCrumb($index->title, url($archives->url($index, $locale)));
-        }
-
-        $crumbs[] = new SeoCrumb($archive->title, $linkLast ? url($archives->url($archive, $locale)) : null);
-
-        return $crumbs;
+    /** @return list<SeoCrumb> */
+    private function postCrumbs(Post $post): array
+    {
+        return self::seoCrumbs(app(BlogCrumbs::class)->forPost($post));
     }
 
     /**
-     * Home › Blog › the post's category, when it has one › the post.
-     *
+     * @param  list<array{name: string, url: ?string}>  $crumbs
      * @return list<SeoCrumb>
      */
-    private function postCrumbs(Post $post): array
+    private static function seoCrumbs(array $crumbs): array
     {
-        $archives = app(PostArchives::class);
-        $category = $post->getRelationValue('category');
-        $parent = $category instanceof Category ? $archives->forCategory($category) : $archives->index();
-
-        return [
-            ...$this->archiveCrumbs($parent, app(PostLocales::class)->servedIn($post->locale), linkLast: true),
-            new SeoCrumb((string) $post->title),
-        ];
+        return array_map(
+            static fn (array $crumb): SeoCrumb => new SeoCrumb($crumb['name'], $crumb['url'] !== null ? url($crumb['url']) : null),
+            $crumbs,
+        );
     }
 
     /**

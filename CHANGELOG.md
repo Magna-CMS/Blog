@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-13
+
+### Added
+
+- **A visible breadcrumb trail** on posts (Home › Blog › category › post) and on category, tag
+  and author listings, as `nav.magna-blog-breadcrumbs` before the article or the listing's
+  header. It is built from the same crumbs as the BreadcrumbList structured data, so the two
+  always name the same places; the page itself comes last, unlinked, with `aria-current`.
+- **"You may also like"** under every post: four posts, ranked by shared tags, then the same
+  category, then date, inside the same visibility rule as every listing, with the newest posts
+  as the fallback. They render through the `blog-posts` block view the active theme resolves,
+  so they look like every other post grid on the site. A post without an image shows its
+  generated cover there too (`cover` in the card data; the plugin's own card view draws it).
+- Public-page strings (`blog::frontend`) in English, Hindi, Kannada, Malayalam and Tamil: the
+  trail's Home and the related-posts heading follow the reader's language.
+
+### Changed
+
+- The breadcrumb for the front listing reads **Blog** (`blog::frontend.breadcrumbs.blog`, which
+  a site can override) instead of the listing's title, in the structured data as on the page.
+- Links in a post to the site's own pages render without `rel="noopener noreferrer nofollow"`:
+  the editor stamps every link with it on save, which told search engines to ignore a post's
+  internal links. Links to other sites keep it.
+
 ## [1.6.2] - 2026-12-12
 
 ### Fixed

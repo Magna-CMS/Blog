@@ -7,6 +7,7 @@ namespace MagnaCms\Blog\Frontend;
 use Magna\Frontend\FrontendPageDataProvider;
 use Magna\Frontend\FrontendPageResult;
 use Magna\Frontend\RenderContext;
+use MagnaCms\Blog\Archives\BlogCrumbs;
 use MagnaCms\Blog\Archives\MagazineFront;
 use MagnaCms\Blog\Archives\PostArchives;
 use MagnaCms\Blog\Blocks\DataSources\PostsSource;
@@ -33,6 +34,7 @@ final class ArchivePageProvider implements FrontendPageDataProvider
         private readonly MagazineFront $magazine,
         private readonly RenderContext $context,
         private readonly GuestCacheability $cacheability,
+        private readonly BlogCrumbs $crumbs,
     ) {}
 
     /**
@@ -62,6 +64,8 @@ final class ArchivePageProvider implements FrontendPageDataProvider
             data: [
                 'archive' => $archive,
                 'magazine' => $magazine,
+                'crumbs' => $magazine ? [] : $this->crumbs->forArchive($archive, $locale),
+                'crumbsLabel' => (string) __('blog::frontend.breadcrumbs.label', [], $locale),
                 ...$layout,
                 'pagination' => $pagination,
                 'feedUrl' => RssFeed::PATH,

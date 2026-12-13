@@ -8,7 +8,10 @@
     wrapper; .post-title, .post-meta (.who, .dot), .featured and .post-body
     as in the admin preview; .post-nav directly inside the article; the
     comments section (partials/comments) as a SIBLING after </article>, so
-    a theme's `article > nav` rule never reaches it.
+    a theme's `article > nav` rule never reaches it. The breadcrumb trail
+    (partials/breadcrumbs, nav.magna-blog-breadcrumbs) comes BEFORE the
+    article and the related posts (partials/related, section.post-related)
+    after it, siblings for the same reason.
 
     A post with no featured image gets a generated cover instead:
     div.featured.featured--fallback (role-less, aria-hidden — it is
@@ -27,6 +30,7 @@
 @if ($stylesheet)
     <link rel="stylesheet" href="{{ $stylesheet }}">
 @endif
+@include('blog::frontend.partials.breadcrumbs')
 <article class="magna-blog-post">
     <header>
         <h1 class="post-title">{{ $post->title }}</h1>
@@ -74,6 +78,7 @@
         </nav>
     @endif
 </article>
+@include('blog::frontend.partials.related')
 @if (($comments['visible'] ?? false) === true)
     @include('blog::frontend.partials.comments', ['comments' => $comments])
 @endif

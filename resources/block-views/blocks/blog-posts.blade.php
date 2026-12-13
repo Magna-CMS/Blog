@@ -26,6 +26,11 @@
                         <img class="magna-blog-posts__image"
                              src="{{ \Magna\Blocks\Support\SafeUrl::sanitize($item['image']) }}"
                              alt="" loading="lazy">
+                    @elseif(!empty($item['cover']))
+                        {{-- A post with no image: its generated cover, an
+                             inline style the blog builds itself (never an
+                             editor's input). Decoration, so hidden. --}}
+                        <div class="magna-blog-posts__image magna-blog-posts__cover" style="{{ $item['cover'] }}" aria-hidden="true"></div>
                     @endif
 
                     <div class="magna-blog-posts__body">

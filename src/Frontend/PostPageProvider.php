@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Storage;
 use Magna\Frontend\FrontendPageDataProvider;
 use Magna\Frontend\FrontendPageResult;
 use Magna\Frontend\RenderContext;
+use MagnaCms\Blog\Archives\BlogCrumbs;
 use MagnaCms\Blog\Archives\PostArchives;
+use MagnaCms\Blog\Archives\RelatedPosts;
 use MagnaCms\Blog\Blocks\DataSources\PostsSource;
 use MagnaCms\Blog\Http\Resources\DynamicBlockResolver;
 use MagnaCms\Blog\Listeners\PurgePublicBlogCache;
@@ -51,6 +53,8 @@ final class PostPageProvider implements FrontendPageDataProvider
         private readonly PublicPostLookup $posts,
         private readonly GuestCacheability $cacheability,
         private readonly PostArchives $archives,
+        private readonly BlogCrumbs $crumbs,
+        private readonly RelatedPosts $related,
     ) {}
 
     /**
@@ -87,6 +91,10 @@ final class PostPageProvider implements FrontendPageDataProvider
                 ])->all()),
                 'previous' => $this->neighbour($post, 'prev', $permalink, $locale),
                 'next' => $this->neighbour($post, 'next', $permalink, $locale),
+                'crumbs' => $this->crumbs->forPost($post),
+                'related' => RelatedPosts::asCards($this->related->for($post, $locale)),
+                'relatedHeading' => (string) __('blog::frontend.related.heading', [], $locale),
+                'crumbsLabel' => (string) __('blog::frontend.breadcrumbs.label', [], $locale),
                 'stylesheet' => $this->stylesheet(),
                 'comments' => $this->comments->build($post, $this->request, $this->auth->guard()->check()),
             ],

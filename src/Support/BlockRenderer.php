@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MagnaCms\Blog\Support;
 
+use Illuminate\Container\Container;
 use MagnaCms\Blog\Editor\BlockSchema;
 use MagnaCms\Blog\Editor\EmbedHosts;
 use MagnaCms\Blog\Editor\LinkUrl;
@@ -38,7 +39,38 @@ final class BlockRenderer
             }
         }
 
-        return $html;
+        return self::followOwnLinks($html);
+    }
+
+    /**
+     * The sanitiser stamps every inline link rel="noopener noreferrer
+     * nofollow" when a post is saved: right for a link to another site, wrong
+     * for one to this site — an author's link to the pricing page or another
+     * post is the site's own internal link, and nofollow tells a search
+     * engine to ignore it. On render, a link whose href is a site path
+     * (/x, never //host), an in-page anchor, or this site's own origin loses
+     * the stamp. Only the sanitiser's exact stamped form is touched, so no
+     * author markup can opt a foreign link in.
+     */
+    public static function followOwnLinks(string $html): string
+    {
+        // Outside an application (a bare unit test) there is no site origin:
+        // only path and anchor links count as own then.
+        $container = Container::getInstance();
+        $origin = $container->bound('config') ? rtrim((string) $container->make('config')->get('app.url'), '/') : '';
+
+        return (string) preg_replace_callback(
+            '#<a href="([^"]*)" rel="noopener noreferrer nofollow">#',
+            static function (array $m) use ($origin): string {
+                $href = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5);
+                $own = (str_starts_with($href, '/') && ! str_starts_with($href, '//'))
+                    || str_starts_with($href, '#')
+                    || ($origin !== '' && ($href === $origin || str_starts_with($href, $origin.'/')));
+
+                return $own ? '<a href="'.$m[1].'">' : $m[0];
+            },
+            $html,
+        );
     }
 
     private const STYLE_SIZE_REM = [

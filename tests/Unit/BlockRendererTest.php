@@ -727,4 +727,20 @@ final class BlockRendererTest extends TestCase
             ['type' => 'evil', 'data' => ['x' => 1]],
         ]]));
     }
+
+    public function test_own_site_links_render_followed_and_foreign_links_keep_nofollow(): void
+    {
+        $stamp = ' rel="noopener noreferrer nofollow"';
+        $html = $this->renderer->render(['blocks' => [
+            ['type' => 'paragraph', 'data' => ['text' => 'See <a href="/pricing"'.$stamp.'>pricing</a>, '
+                .'<a href="#fn-1"'.$stamp.'>a note</a>, '
+                .'<a href="//evil.test/x"'.$stamp.'>protocol-relative</a> and '
+                .'<a href="https://other.test/"'.$stamp.'>another site</a>.']],
+        ]]);
+
+        $this->assertStringContainsString('<a href="/pricing">pricing</a>', $html);
+        $this->assertStringContainsString('<a href="#fn-1">a note</a>', $html);
+        $this->assertStringContainsString('<a href="//evil.test/x"'.$stamp.'>', $html);
+        $this->assertStringContainsString('<a href="https://other.test/"'.$stamp.'>', $html);
+    }
 }

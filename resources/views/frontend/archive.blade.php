@@ -7,7 +7,8 @@
     .archive-description head it; each post is an <article class="archive-item">
     with .archive-item__title, .archive-item__meta, .archive-item__summary and
     an optional .archive-item__image; .archive-pagination holds the
-    rel=prev / rel=next links.
+    rel=prev / rel=next links; nav.magna-blog-breadcrumbs (a category, tag or
+    author listing) comes first, before the header.
 
     With the front page layout set to Magazine, the front listing renders
     frontend.partials.archive-magazine instead — its hooks are listed there.
@@ -16,6 +17,7 @@
     @include('blog::frontend.partials.archive-magazine')
 @else
 <section class="magna-blog-archive">
+    @include('blog::frontend.partials.breadcrumbs')
     <header>
         <h1 class="archive-title">{{ $archive->title }}</h1>
         @if ($archive->description)

@@ -224,7 +224,7 @@ it('gives the front listing its settings title, description, share image and bre
         ->toContain('<meta name="description" content="GST, billing and khata guides for Indian shops.">')
         ->toContain('<meta property="og:image" content="'.Storage::disk('public')->url('blog/lead.jpg').'">')
         ->and($graph)->toHaveKeys(['Blog', 'BreadcrumbList'])
-        ->and(array_column($graph['BreadcrumbList']['itemListElement'], 'name'))->toBe(['Home', 'Lekha Journal']);
+        ->and(array_column($graph['BreadcrumbList']['itemListElement'], 'name'))->toBe(['Home', 'Blog']);
 });
 
 it('trails a post through its category in the BreadcrumbList', function (): void {
@@ -233,7 +233,7 @@ it('trails a post through its category in the BreadcrumbList', function (): void
 
     $crumbs = magazineGraph((string) $this->get('/blog/filing-gstr-1')->assertOk()->getContent())['BreadcrumbList']['itemListElement'];
 
-    expect(array_column($crumbs, 'name'))->toBe(['Home', 'Lekha Journal', 'GST', 'Filing GSTR-1'])
+    expect(array_column($crumbs, 'name'))->toBe(['Home', 'Blog', 'GST', 'Filing GSTR-1'])
         ->and(array_column($crumbs, 'item'))->toBe(['http://localhost', 'http://localhost/blog', 'http://localhost/blog/category/gst']);
 });
 
