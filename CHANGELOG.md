@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-14
+
+### Fixed
+
+- **Links were lost on save in most blocks, and there was no Link button.** The "Link" card
+  block is registered under the name `link`, which replaced Editor.js's own inline link tool.
+  With no inline tool allowing `<a>`, the editor stripped links from headings, lists, quotes,
+  tables, callouts, CTAs, covers, details and footnotes before the post was sent, and the inline
+  toolbar had no way to add one. A new inline link tool (`inlineLink`) puts the Link button back
+  (select text, press it or Ctrl/Cmd+K, type a URL, Enter; press it on a linked word to remove
+  the link) and lets `<a href>` survive the save in every block with an inline toolbar. Links
+  already lost from saved posts must be added again.
+
 ## [1.7.1] - 2026-12-14
 
 ### Fixed

@@ -29,6 +29,7 @@ import Faq, { FAQ_TEMPLATES } from './tools/faq.js';
 import Details from './tools/details.js';
 import SocialIcons from './tools/social-icons.js';
 import { Strikethrough, Subscript, Superscript, TextColor } from './tools/inline-formats.js';
+import InlineLink from './tools/inline-link.js';
 import Group from './tools/group.js';
 import Footnotes from './tools/footnotes.js';
 import Rss from './tools/rss.js';
@@ -119,6 +120,9 @@ const defaultTools = {
     subscript: { class: Subscript },
     superscript: { class: Superscript },
     textColor: { class: TextColor },
+    // The "Link" card block below owns the name `link`, which replaces Editor.js's
+    // own inline link tool; this puts the inline Link button (and <a> on save) back.
+    inlineLink: { class: InlineLink },
     preformatted: { class: Preformatted },
     verse: { class: Verse },
     spacer: { class: Spacer },
