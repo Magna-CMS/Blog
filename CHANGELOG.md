@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-14
+
+### Fixed
+
+- **The inline Link tool from 1.7.2 never reached the editor.** The editor only loads tools
+  named in `blog.editor.tools`, and `inlineLink` was missing from that list, so links were
+  still stripped on save outside paragraphs and FAQ answers. It is now enabled by default.
+  Sites that publish their own copy of `config/blog.php` must add `'inlineLink'` to
+  `editor.tools` themselves.
+
 ## [1.7.2] - 2026-12-14
 
 ### Fixed

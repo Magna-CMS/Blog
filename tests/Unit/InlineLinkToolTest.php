@@ -47,4 +47,13 @@ final class InlineLinkToolTest extends TestCase
         );
         $this->assertMatchesRegularExpression('/inlineLink:\{class:[A-Za-z0-9_$]+\}/', $bundle);
     }
+
+    public function test_inline_link_tool_is_enabled_in_the_editor_tool_list(): void
+    {
+        // resolveTools() keeps only the names in blog.editor.tools, so a tool
+        // missing from this list never reaches the editor however it is registered.
+        $config = require self::ROOT.'/config/blog.php';
+
+        $this->assertContains('inlineLink', $config['editor']['tools']);
+    }
 }

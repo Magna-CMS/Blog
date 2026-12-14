@@ -75,6 +75,7 @@ return [
             'subscript',
             'superscript',
             'textColor',
+            'inlineLink',
             'preformatted',
             'verse',
             'spacer',
