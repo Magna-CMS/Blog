@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-14
+
+### Fixed
+
+- **Links in FAQ answers were lost on save.** The FAQ editor tool declared no Editor.js
+  `sanitize` config, so the editor stripped every tag from its output before the post was sent,
+  even though the server allows links and inline formatting in answers. Answers now keep the
+  same inline tags as a paragraph (links, bold, italic, underline, mark, code, line breaks);
+  questions stay plain text. Posts saved before this release need their answer links added
+  again.
+
 ## [1.7.0] - 2026-12-13
 
 ### Added

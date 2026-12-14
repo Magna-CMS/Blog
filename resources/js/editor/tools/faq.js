@@ -37,6 +37,28 @@ export default class Faq {
         };
     }
 
+    /**
+     * Without this, Editor.js strips every tag from the block's output on save,
+     * so a link typed into an answer was lost before it reached the server.
+     * Answers keep the same inline formatting as a paragraph; questions stay
+     * plain text (the server strips them too). The server sanitiser remains the
+     * authority: this only stops the editor discarding what it already allows.
+     */
+    static get sanitize() {
+        return {
+            items: {
+                question: {},
+                answer: {
+                    br: true, b: true, strong: true, i: true, em: true, u: true,
+                    a: { href: true }, mark: true, code: true,
+                },
+            },
+            openFirst: false,
+            schema: false,
+            template: false,
+        };
+    }
+
     constructor({ data, block }) {
         const items = data && Array.isArray(data.items) ? data.items : [];
         this.items = items.length ? items : [{ question: '', answer: '' }];
