@@ -4,6 +4,8 @@
 
 <h1 align="center">Magna Blog</h1>
 
+<p align="center"><a href="https://magna.jrstudios.dev">Website</a> · <a href="https://magna.jrstudios.dev/docs">Documentation</a></p>
+
 <p align="center">
   A blog plugin for <a href="https://github.com/Magna-CMS/Magna"><strong>Magna CMS</strong></a>, the
   open-source Laravel headless CMS — public post pages through Magna Pages, and a delivery API for
