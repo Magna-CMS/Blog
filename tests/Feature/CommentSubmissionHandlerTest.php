@@ -57,14 +57,16 @@ function handlerRequest(array $payload, ?User $user = null): Request
     return $request;
 }
 
-function oldStamp(): string
-{
-    $now = now();
-    Carbon::setTestNow($now->copy()->subMinute());
-    $stamp = SignedFormTimestamp::issue(CommentSubmissionHandler::PURPOSE);
-    Carbon::setTestNow($now);
+if (! function_exists('oldStamp')) {
+    function oldStamp(): string
+    {
+        $now = now();
+        Carbon::setTestNow($now->copy()->subMinute());
+        $stamp = SignedFormTimestamp::issue(CommentSubmissionHandler::PURPOSE);
+        Carbon::setTestNow($now);
 
-    return $stamp;
+        return $stamp;
+    }
 }
 
 /** @return array<string, mixed> */
@@ -89,7 +91,7 @@ it('serves the API through the handler, keeping its JSON contract', function ():
     handlerPost();
 
     $response = app(CommentController::class)->store(handlerRequest([
-        'body' => 'Hello', 'author_name' => 'Jane', 'author_email' => 'jane@example.test',
+        'body' => 'Hello', 'author_name' => 'Jane', 'author_email' => 'jane@example.test', '_ts' => oldStamp(),
     ]), 'handled');
 
     expect($response->getStatusCode())->toBe(201)
@@ -116,6 +118,12 @@ it('checks a signed render stamp on the API when one is sent', function (): void
     ]), CommentChannel::Api))->toThrow(ValidationException::class);
 });
 
+it('requires the signed render stamp on the API too', function (): void {
+    expect(fn () => app(CommentSubmissionHandler::class)->submit(handlerPost(), handlerRequest([
+        'body' => 'x', 'author_name' => 'Jane', 'author_email' => 'jane@example.test',
+    ]), CommentChannel::Api))->toThrow(CommentRejectedAsSpam::class);
+});
+
 it('requires the signed render stamp on the web form', function (): void {
     expect(fn () => app(CommentSubmissionHandler::class)->submit(handlerPost(), handlerRequest([
         'body' => 'x', 'author_name' => 'Jane', 'author_email' => 'jane@example.test',
@@ -126,7 +134,7 @@ it('never takes identity from a request user on the API', function (): void {
     $user = User::factory()->create();
 
     $comment = app(CommentSubmissionHandler::class)->submit(handlerPost(), handlerRequest([
-        'body' => 'Hi', 'author_name' => 'Jane', 'author_email' => 'jane@example.test',
+        'body' => 'Hi', 'author_name' => 'Jane', 'author_email' => 'jane@example.test', '_ts' => oldStamp(),
     ], $user), CommentChannel::Api);
 
     expect($comment->author_id)->toBeNull()
@@ -153,7 +161,7 @@ it('files an API reply to a reply under the top-level comment', function (): voi
     $reply = Comment::create(['post_id' => $post->id, 'parent_id' => $top->id, 'body' => 'Reply', 'status' => CommentStatus::Approved]);
 
     $comment = app(CommentSubmissionHandler::class)->submit($post, handlerRequest([
-        'body' => 'Nested', 'author_name' => 'Jane', 'author_email' => 'jane@example.test', 'parent_id' => $reply->id,
+        'body' => 'Nested', 'author_name' => 'Jane', 'author_email' => 'jane@example.test', 'parent_id' => $reply->id, '_ts' => oldStamp(),
     ]), CommentChannel::Api);
 
     expect($comment->parent_id)->toBe($top->id);

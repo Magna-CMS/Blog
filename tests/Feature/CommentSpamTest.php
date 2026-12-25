@@ -3,18 +3,33 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
+use Magna\Frontend\Forms\SignedFormTimestamp;
 use Magna\Testing\PluginTestCase;
 use MagnaCms\Blog\Http\Controllers\CommentController;
 use MagnaCms\Blog\Models\Comment;
 use MagnaCms\Blog\Models\Post;
 use MagnaCms\Blog\Settings\BlogSettings;
+use MagnaCms\Blog\Support\CommentSubmissionHandler;
 use MagnaCms\Blog\Support\Spam\AkismetSpamCheck;
 use MagnaCms\Blog\Support\Spam\HoneypotSpamCheck;
 use MagnaCms\Blog\Support\Spam\SpamSubmission;
 
 uses(PluginTestCase::class);
+
+if (! function_exists('oldStamp')) {
+    function oldStamp(): string
+    {
+        $now = now();
+        Carbon::setTestNow($now->copy()->subMinute());
+        $stamp = SignedFormTimestamp::issue(CommentSubmissionHandler::PURPOSE);
+        Carbon::setTestNow($now);
+
+        return $stamp;
+    }
+}
 
 beforeEach(function (): void {
     $this->enablePlugin('magna-cms/blog');
@@ -65,7 +80,7 @@ it('accepts a clean submission with an empty honeypot and a human delay', functi
 
     submit('commentable', [
         'body' => 'Great post!', 'author_name' => 'Jane', 'author_email' => 'jane@test.dev',
-        'website' => '', 'form_started_at' => now()->subSeconds(30)->getTimestamp(),
+        'website' => '', 'form_started_at' => now()->subSeconds(30)->getTimestamp(), '_ts' => oldStamp(),
     ]);
 
     expect(Comment::query()->count())->toBe(1);
