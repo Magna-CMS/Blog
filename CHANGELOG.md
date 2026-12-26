@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The comments API now requires the signed `_ts` stamp.** A POST without it was accepted,
   which skipped the render-stamp bot check entirely. API clients fetch a stamp from
   `GET /api/v1/blog/posts/{slug}/comments/stamp` and send it back at least two seconds later.
+- **The delivery API routes require a token with the `delivery` scope.** Posts, categories, tags and
+  comments (including the stamp and submit endpoints) are guarded by `magna.api:delivery`, so a
+  token without that scope is refused.
 
 ## [1.7.3] - 2026-12-14
 
