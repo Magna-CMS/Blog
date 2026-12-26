@@ -21,6 +21,13 @@ use MagnaCms\Blog\Editor\LinkUrl;
  */
 final class BlockRenderer
 {
+    private readonly ButtonRenderer $buttonRenderer;
+
+    public function __construct(?ButtonRenderer $buttonRenderer = null)
+    {
+        $this->buttonRenderer = $buttonRenderer ?? new ButtonRenderer;
+    }
+
     /**
      * @param  array<string, mixed>  $document
      */
@@ -536,10 +543,6 @@ final class BlockRenderer
         return '<div class="'.$boxClass.'" style="'.$this->esc($boxStyle).'"><h3 class="cta__title">'.$this->esc($d['title'] ?? '').'</h3><div class="cta__text">'.$this->html($d['text'] ?? '').'</div>'.$button.'</div>';
     }
 
-    private const BUTTON_PAD = ['sm' => '0.35rem 0.75rem', 'md' => '0.55rem 1.1rem', 'lg' => '0.75rem 1.6rem'];
-
-    private const BUTTON_FONT_SIZE = ['sm' => '0.85rem', 'md' => '0.95rem', 'lg' => '1.1rem'];
-
     private const BUTTON_JUSTIFY = ['left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end'];
 
     /** @param array<string, mixed> $d */
@@ -554,73 +557,11 @@ final class BlockRenderer
 
         foreach ($buttons as $button) {
             if (is_array($button) && $this->cleanUrlOut($button['url'] ?? '') !== '') {
-                $out .= $this->button($button);
+                $out .= $this->buttonRenderer->render($button);
             }
         }
 
         return $out.'</div>';
-    }
-
-    /** @param array<string, mixed> $b */
-    private function button(array $b): string
-    {
-        $type = in_array($b['type'] ?? '', ['filled', 'outline', 'ghost', 'link'], true) ? $b['type'] : 'filled';
-        $color = $this->hex($b['color'] ?? '', '#6366f1');
-        $text = $this->hex($b['textColor'] ?? '', '');
-        $size = in_array($b['size'] ?? '', ['sm', 'md', 'lg'], true) ? $b['size'] : 'md';
-        $radius = max(0, min(50, is_numeric($b['radius'] ?? null) ? (int) $b['radius'] : 8));
-
-        $css = [
-            'display:inline-flex', 'align-items:center', 'justify-content:center',
-            'font-weight:600', 'text-decoration:none', 'line-height:1.2',
-            'font-size:'.self::BUTTON_FONT_SIZE[$size],
-            'border-radius:'.$radius.'px',
-            'border:1.5px solid '.$color,
-        ];
-        if (($b['fullWidth'] ?? false)) {
-            $css[] = 'width:100%';
-        }
-        $fontStack = is_string($b['font'] ?? null) && $b['font'] !== '' ? FontRegistry::stack($b['font']) : null;
-        if ($fontStack !== null) {
-            $css[] = 'font-family:'.$fontStack;
-        }
-
-        if ($type === 'filled') {
-            $css[] = 'padding:'.self::BUTTON_PAD[$size];
-            $css[] = 'background:'.$color;
-            $css[] = 'color:'.($text !== '' ? $text : '#ffffff');
-        } elseif ($type === 'outline') {
-            $css[] = 'padding:'.self::BUTTON_PAD[$size];
-            $css[] = 'background:transparent';
-            $css[] = 'color:'.($text !== '' ? $text : $color);
-        } elseif ($type === 'ghost') {
-            $css[] = 'padding:'.self::BUTTON_PAD[$size];
-            $css[] = 'background:transparent';
-            $css[] = 'border-color:transparent';
-            $css[] = 'color:'.($text !== '' ? $text : $color);
-        } else { // link
-            $css[] = 'background:transparent';
-            $css[] = 'border:0';
-            $css[] = 'text-decoration:underline';
-            $css[] = 'color:'.($text !== '' ? $text : $color);
-        }
-
-        $rel = [];
-        if (($b['newTab'] ?? false)) {
-            $rel[] = 'noopener';
-        }
-        if (($b['nofollow'] ?? false)) {
-            $rel[] = 'nofollow';
-        }
-        $attrs = ' href="'.$this->esc($this->cleanUrlOut($b['url'] ?? '')).'"';
-        if (($b['newTab'] ?? false)) {
-            $attrs .= ' target="_blank"';
-        }
-        if ($rel !== []) {
-            $attrs .= ' rel="'.implode(' ', $rel).'"';
-        }
-
-        return '<a'.$attrs.' style="'.$this->esc(implode(';', $css)).'">'.$this->esc($b['label'] ?? '').'</a>';
     }
 
     /** Hex-literal colour or the fallback (never raw CSS). */

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.4] - 2026-12-26
+
+### Security
+
+- **The comments API now requires the signed `_ts` stamp.** A POST without it was accepted,
+  which skipped the render-stamp bot check entirely. API clients fetch a stamp from
+  `GET /api/v1/blog/posts/{slug}/comments/stamp` and send it back at least two seconds later.
+
 ## [1.7.3] - 2026-12-14
 
 ### Fixed

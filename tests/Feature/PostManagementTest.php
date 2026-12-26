@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Magna\Auth\PermissionRegistry;
+use Magna\Frontend\Forms\SignedFormTimestamp;
 use Magna\Testing\PluginTestCase;
 use Magna\Users\User;
 use Magna\Webhooks\Jobs\DispatchWebhookJob;
@@ -23,9 +25,22 @@ use MagnaCms\Blog\Models\Tag;
 use MagnaCms\Blog\Privacy\PersonalDataService;
 use MagnaCms\Blog\Settings\BlogSettings;
 use MagnaCms\Blog\Support\CommentPolicy;
+use MagnaCms\Blog\Support\CommentSubmissionHandler;
 use MagnaCms\Blog\Support\SlugGenerator;
 
 uses(PluginTestCase::class);
+
+if (! function_exists('oldStamp')) {
+    function oldStamp(): string
+    {
+        $now = now();
+        Carbon::setTestNow($now->copy()->subMinute());
+        $stamp = SignedFormTimestamp::issue(CommentSubmissionHandler::PURPOSE);
+        Carbon::setTestNow($now);
+
+        return $stamp;
+    }
+}
 
 beforeEach(function (): void {
     $this->enablePlugin('magna-cms/blog');
@@ -266,7 +281,7 @@ it('accepts a comment held for moderation and sanitises the body', function (): 
     $settings->save();
 
     $request = Request::create('/', 'POST', [
-        'body' => 'Nice <script>x</script> post', 'author_name' => 'Jane', 'author_email' => 'jane@test.dev',
+        'body' => 'Nice <script>x</script> post', 'author_name' => 'Jane', 'author_email' => 'jane@test.dev', '_ts' => oldStamp(),
     ]);
     app(CommentController::class)->store($request, 'commentable');
 
@@ -283,7 +298,7 @@ it('auto-approves comments when moderation is set to auto', function (): void {
     $settings->comment_moderation = 'auto';
     $settings->save();
 
-    $request = Request::create('/', 'POST', ['body' => 'hi', 'author_name' => 'A', 'author_email' => 'a@test.dev']);
+    $request = Request::create('/', 'POST', ['body' => 'hi', 'author_name' => 'A', 'author_email' => 'a@test.dev', '_ts' => oldStamp()]);
     app(CommentController::class)->store($request, 'auto-comment');
 
     expect(Comment::query()->first()->status)->toBe(CommentStatus::Approved);

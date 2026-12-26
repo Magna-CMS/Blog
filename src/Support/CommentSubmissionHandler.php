@@ -84,7 +84,7 @@ final class CommentSubmissionHandler
         $name = $author !== null ? (string) $author->name : self::text($data['author_name'] ?? null);
         $email = $author !== null ? (string) $author->email : trim($request->string('author_email')->toString());
 
-        if (! $this->stampPasses($request, $channel) || $this->spam->isSpam(new SpamSubmission(
+        if (! $this->stampPasses($request) || $this->spam->isSpam(new SpamSubmission(
             body: $body,
             authorName: $name,
             authorEmail: $email,
@@ -146,16 +146,12 @@ final class CommentSubmissionHandler
     }
 
     /**
-     * The signed render stamp: required on the web form, checked on the API
-     * whenever a client sends one.
+     * The signed render stamp: required on every channel. API clients fetch
+     * one from GET /api/v1/blog/posts/{slug}/comments/stamp.
      */
-    private function stampPasses(Request $request, CommentChannel $channel): bool
+    private function stampPasses(Request $request): bool
     {
         $stamp = $request->input(SignedFormTimestamp::FIELD);
-
-        if ($channel === CommentChannel::Api && ($stamp === null || $stamp === '')) {
-            return true;
-        }
 
         return SignedFormTimestamp::passes($stamp, self::PURPOSE, (int) config('blog.comments.min_submit_seconds', 2));
     }
