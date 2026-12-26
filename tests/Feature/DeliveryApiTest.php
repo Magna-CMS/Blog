@@ -266,3 +266,14 @@ it('buffers a view on show and reflects it after a flush', function (): void {
 
     expect(Post::query()->where('slug', 'counted')->value('views'))->toBe(1);
 });
+
+it('rejects a management-scope token on the delivery api', function (): void {
+    makePost(['slug' => 'scoped', 'title' => 'Scoped']);
+
+    $user = User::factory()->create();
+    $token = $user->createToken('test-management', ['management']);
+    $token->accessToken->forceFill(['scope' => 'management'])->save();
+
+    $this->withToken($token->plainTextToken)->getJson('/api/v1/blog/posts')->assertForbidden();
+    $this->withToken(blogDeliveryToken())->getJson('/api/v1/blog/posts')->assertOk();
+});
